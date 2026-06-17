@@ -18,6 +18,7 @@ model User {
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
   assetRecords      AssetRecord[]
+  allocationConfig  AllocationConfig?
   refreshTokens     RefreshToken[]
 
   @@map("users")
@@ -52,4 +53,18 @@ model AssetRecord {
 
   @@index([userId])
   @@map("asset_records")
+}
+
+model AllocationConfig {
+  id                String   @id @default(uuid())
+  userId            String   @unique @map("user_id")
+  cashTarget        Decimal  @map("cash_target") @db.Decimal(5, 1)
+  longTermInvestTarget Decimal @map("long_term_invest_target") @db.Decimal(5, 1)
+  stableBondTarget  Decimal  @map("stable_bond_target") @db.Decimal(5, 1)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("allocation_configs")
 }
