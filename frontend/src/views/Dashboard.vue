@@ -66,6 +66,12 @@
         <!-- Summary Cards -->
         <AssetSummary :latest-record="latestRecord" />
 
+        <!-- Allocation Analysis -->
+        <AssetAllocation
+          :latest-record="latestRecord"
+          @fill-demo="handleFillDemo"
+        />
+
         <!-- Input Form -->
         <AssetForm
           @submit="handleSubmit"
@@ -98,6 +104,7 @@ import { useAssets } from '../composables/useAssets'
 import type { AssetFormData } from '../types'
 import axios from 'axios'
 import AssetSummary from '../components/AssetSummary.vue'
+import AssetAllocation from '../components/AssetAllocation.vue'
 import AssetForm from '../components/AssetForm.vue'
 import AssetChart from '../components/AssetChart.vue'
 import AssetList from '../components/AssetList.vue'
