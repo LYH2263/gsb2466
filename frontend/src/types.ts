@@ -16,3 +16,9 @@ export interface AssetFormData {
   stableBond: number | null
   note: string
 }
+
+export interface AllocationConfig {
+  cashTarget: number
+  investTarget: number
+  bondTarget: number
+}
