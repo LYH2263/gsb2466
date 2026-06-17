@@ -78,6 +78,12 @@
           @fill-demo="handleFillDemo"
         />
 
+        <!-- Allocation Analysis -->
+        <AssetAllocation
+          :latest-record="latestRecord"
+          @fill-demo="handleFillDemo"
+        />
+
         <!-- List -->
         <AssetList
           :records="records"
@@ -100,6 +106,7 @@ import axios from 'axios'
 import AssetSummary from '../components/AssetSummary.vue'
 import AssetForm from '../components/AssetForm.vue'
 import AssetChart from '../components/AssetChart.vue'
+import AssetAllocation from '../components/AssetAllocation.vue'
 import AssetList from '../components/AssetList.vue'
 
 const router = useRouter()
