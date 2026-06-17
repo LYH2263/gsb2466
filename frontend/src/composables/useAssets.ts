@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue'
 import axios from 'axios'
-import type { AssetRecord, AssetFormData } from '../types'
+import type { AssetRecord, AssetFormData, AllocationConfig } from '../types'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
@@ -125,6 +125,32 @@ export function useAssets() {
       new Date(a.date).getTime() - new Date(b.date).getTime()
     )
   })
+  const allocationConfig = ref<AllocationConfig | null>(null)
+
+  const fetchAllocationConfig = async () => {
+    try {
+      const response = await api.get('/api/allocation-config')
+      allocationConfig.value = response.data.config
+    } catch (err: any) {
+      console.error('Fetch allocation config error:', err)
+    }
+  }
+
+  const saveAllocationConfig = async (config: {
+    cashTarget: number
+    longTermInvestTarget: number
+    stableBondTarget: number
+  }): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const response = await api.put('/api/allocation-config', config)
+      allocationConfig.value = response.data.config
+      return { success: true }
+    } catch (err: any) {
+      const message = err.response?.data?.error || '保存配置失败'
+      return { success: false, error: message }
+    }
+  }
+
   const hasRecords = computed(() => records.value.length > 0)
 
   return {
@@ -137,6 +163,9 @@ export function useAssets() {
     fetchRecords,
     addRecord,
     deleteRecord,
-    fillDemoData
+    fillDemoData,
+    allocationConfig,
+    fetchAllocationConfig,
+    saveAllocationConfig
   }
 }

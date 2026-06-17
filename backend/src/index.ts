@@ -7,6 +7,7 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import authRoutes from './routes/auth.js';
 import assetRoutes from './routes/assets.js';
+import allocationConfigRoutes from './routes/allocation-config.js';
 
 const app = express();
 const prisma = new PrismaClient();
@@ -54,6 +55,7 @@ app.get('/health', (req, res) => {
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/assets', assetRoutes);
+app.use('/api/allocation-config', allocationConfigRoutes);
 
 // Error handling
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

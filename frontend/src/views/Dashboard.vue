@@ -66,6 +66,14 @@
         <!-- Summary Cards -->
         <AssetSummary :latest-record="latestRecord" />
 
+        <!-- Allocation Analysis -->
+        <AllocationAnalysis
+          :latest-record="latestRecord"
+          :allocation-config="allocationConfig"
+          @save-config="handleSaveConfig"
+          @fetch-config="handleFetchConfig"
+        />
+
         <!-- Input Form -->
         <AssetForm
           @submit="handleSubmit"
@@ -101,9 +109,10 @@ import AssetSummary from '../components/AssetSummary.vue'
 import AssetForm from '../components/AssetForm.vue'
 import AssetChart from '../components/AssetChart.vue'
 import AssetList from '../components/AssetList.vue'
+import AllocationAnalysis from '../components/AllocationAnalysis.vue'
 
 const router = useRouter()
-const { records, latestRecord, chartData, hasRecords, loading, error, fetchRecords, addRecord, deleteRecord, fillDemoData } = useAssets()
+const { records, latestRecord, chartData, hasRecords, loading, error, fetchRecords, addRecord, deleteRecord, fillDemoData, allocationConfig, fetchAllocationConfig, saveAllocationConfig } = useAssets()
 
 const user = ref<{ id: string; email: string } | null>(null)
 
@@ -183,11 +192,11 @@ const handleClearAll = async () => {
 const handleLogout = async () => {
   try {
     const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
-    
+
     await axios.post(`${API_BASE_URL}/api/auth/logout`, {}, {
       withCredentials: true
     })
-    
+
     localStorage.removeItem('accessToken')
     ElMessage.success('已退出登录')
     router.push('/login')
@@ -195,6 +204,19 @@ const handleLogout = async () => {
     localStorage.removeItem('accessToken')
     router.push('/login')
   }
+}
+
+const handleSaveConfig = async (config: { cashTarget: number; longTermInvestTarget: number; stableBondTarget: number }) => {
+  const result = await saveAllocationConfig(config)
+  if (result.success) {
+    ElMessage.success('配置已保存')
+  } else {
+    ElMessage.error(result.error || '保存失败')
+  }
+}
+
+const handleFetchConfig = () => {
+  fetchAllocationConfig()
 }
 
 onMounted(() => {
