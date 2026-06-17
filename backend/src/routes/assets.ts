@@ -113,4 +113,82 @@ router.delete('/:id', authMiddleware, async (req: any, res) => {
   }
 });
 
+// Get allocation config
+router.get('/allocation-config', authMiddleware, async (req: any, res) => {
+  try {
+    const config = await prisma.assetAllocationConfig.findUnique({
+      where: { userId: req.userId }
+    });
+
+    if (!config) {
+      return res.json({
+        config: {
+          cashTarget: 30,
+          investTarget: 50,
+          bondTarget: 20
+        }
+      });
+    }
+
+    res.json({
+      config: {
+        cashTarget: Number(config.cashTarget),
+        investTarget: Number(config.investTarget),
+        bondTarget: Number(config.bondTarget)
+      }
+    });
+  } catch (error) {
+    console.error('Get allocation config error:', error);
+    res.status(500).json({ error: '获取配置失败' });
+  }
+});
+
+// Update allocation config
+const allocationSchema = z.object({
+  cashTarget: z.number().min(0, '活钱占比不能为负数').max(100, '活钱占比不能超过100%'),
+  investTarget: z.number().min(0, '长期投资占比不能为负数').max(100, '长期投资占比不能超过100%'),
+  bondTarget: z.number().min(0, '稳定债券占比不能为负数').max(100, '稳定债券占比不能超过100%')
+}).refine((data) => {
+  const sum = data.cashTarget + data.investTarget + data.bondTarget;
+  return Math.abs(sum - 100) < 0.1;
+}, {
+  message: '三个目标占比之和必须为 100%'
+});
+
+router.put('/allocation-config', authMiddleware, async (req: any, res) => {
+  try {
+    const data = allocationSchema.parse(req.body);
+
+    const config = await prisma.assetAllocationConfig.upsert({
+      where: { userId: req.userId },
+      update: {
+        cashTarget: data.cashTarget,
+        investTarget: data.investTarget,
+        bondTarget: data.bondTarget
+      },
+      create: {
+        userId: req.userId,
+        cashTarget: data.cashTarget,
+        investTarget: data.investTarget,
+        bondTarget: data.bondTarget
+      }
+    });
+
+    res.json({
+      message: '配置已更新',
+      config: {
+        cashTarget: Number(config.cashTarget),
+        investTarget: Number(config.investTarget),
+        bondTarget: Number(config.bondTarget)
+      }
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
+    console.error('Update allocation config error:', error);
+    res.status(500).json({ error: '更新配置失败' });
+  }
+});
+
 export default router;
